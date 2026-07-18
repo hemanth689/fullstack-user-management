@@ -4,8 +4,9 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { useTranslation } from 'react-i18next';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchUsers } from '../../../redux/users/user.thunk.js';
-import { Backdrop, CircularProgress } from '@mui/material';
-import DownloadUsers from '../../../components/Table/components/DownloadUsers.jsx'
+import { Backdrop, Box, Card, CardContent, CircularProgress, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import DownloadUsers from '../../../components/Table/components/DownloadUsers.jsx';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 
 export default function Users() {
   const { t } = useTranslation();
@@ -28,14 +29,10 @@ export default function Users() {
   const filteredUsers = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     if (!term) return users;
-    return users.filter((user) =>
-      user.username.toLowerCase().includes(term)
-    );
+    return users.filter((user) => user.username.toLowerCase().includes(term));
   }, [users, searchTerm]);
 
-  const visibleUsers = useMemo(() => {
-    return filteredUsers.slice(0, displayCount);
-  }, [filteredUsers, displayCount]);
+  const visibleUsers = useMemo(() => filteredUsers.slice(0, displayCount), [filteredUsers, displayCount]);
 
   const fetchMoreData = () => {
     if (displayCount < filteredUsers.length) {
@@ -44,55 +41,51 @@ export default function Users() {
   };
 
   if (error) {
-    return (
-      <h2 style={{ textAlign: 'center', color: 'red' }}>
-        {t('Error fetching users')}: {error}
-      </h2>
-    );
+    return <Typography color="error" textAlign="center">{t('Error fetching users')}: {error}</Typography>;
   }
 
   return (
     <>
-        <Backdrop
-            sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}
-            open={loading}
-            >
-            <CircularProgress color="inherit" />
-        </Backdrop>
-      <h1 style={{ textAlign: 'center', marginTop: '20px', marginLeft: '100px' }}>
-        {t('Registered Users')}
-      </h1>
-      <DownloadUsers />
-      <div style={{ marginLeft: '80px', marginBottom: '10px' }}>
-        <input
-          type="text"
-          placeholder={t('search by username...')}
-          value={searchTerm}
-          onChange={handleSearch}
-          style={{ width: '300px', height: '30px', padding: '20px', fontSize: '18px' }}
-        />
-      </div>
+      <Backdrop sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }} open={loading}>
+        <CircularProgress color="inherit" />
+      </Backdrop>
+
+      <Card sx={{ mb: 2, borderRadius: 4, border: '1px solid rgba(148, 163, 184, 0.2)' }}>
+        <CardContent>
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ xs: 'stretch', md: 'center' }}>
+            <Box>
+              <Typography variant="subtitle2" color="text.secondary">Infinite scroll workspace</Typography>
+              <Typography variant="h5" fontWeight={700}>{t('Registered Users')}</Typography>
+            </Box>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+              <TextField
+                size="small"
+                placeholder={t('search by username...')}
+                value={searchTerm}
+                onChange={handleSearch}
+                sx={{ minWidth: { xs: '100%', sm: 280 } }}
+                InputProps={{ startAdornment: <InputAdornment position="start"><SearchRoundedIcon color="action" /></InputAdornment> }}
+              />
+              <DownloadUsers />
+            </Stack>
+          </Stack>
+        </CardContent>
+      </Card>
 
       <InfiniteScroll
         dataLength={visibleUsers.length}
         next={fetchMoreData}
         hasMore={visibleUsers.length < filteredUsers.length}
-        loader={<h4 style={{ textAlign: 'center' }}>{t('Loading more users...')}</h4>}
-        endMessage={
-          filteredUsers.length > 0 && (
-            <p style={{ textAlign: 'center' }}>
-              <b>{t('No more users to display.')}</b>
-            </p>
-          )
-        }
+        loader={<Typography textAlign="center" sx={{ py: 2 }}>{t('Loading more users...')}</Typography>}
+        endMessage={filteredUsers.length > 0 && <Typography textAlign="center" sx={{ py: 2 }}><b>{t('No more users to display.')}</b></Typography>}
       >
         <UsersTable users={visibleUsers} />
       </InfiniteScroll>
 
       {filteredUsers.length === 0 && !loading && (
-        <div style={{ textAlign: 'center', margin: '20px', fontSize: '18px' }}>
+        <Typography textAlign="center" sx={{ py: 3, color: 'text.secondary' }}>
           {t('No users found.')}
-        </div>
+        </Typography>
       )}
     </>
   );

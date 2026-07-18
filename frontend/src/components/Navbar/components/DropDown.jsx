@@ -55,7 +55,7 @@ export default function AccountMenu() {
   return (
     <React.Fragment>
       <Box sx={{ display: 'flex', alignItems: 'center', textAlign: 'center' }}>
-        <Tooltip title={t("Account settings")}>
+        <Tooltip title={t("Account")}>
           <IconButton
             onClick={handleClick}
             size="small"

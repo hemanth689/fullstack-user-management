@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Box, Button, Stack } from "@mui/material";
 
 export default function CustomPagination({ page, totalPages, onPageChange }) {
   const windowSize = 10;
@@ -6,7 +7,6 @@ export default function CustomPagination({ page, totalPages, onPageChange }) {
   const lastWindowStart = Math.max(totalPages - windowSize, 0);
 
   useEffect(() => {
-    // Move window if current page is outside of window
     if (page < windowStartPage) {
       setWindowStartPage(Math.max(page - windowSize + 1, 0));
     } else if (page >= windowStartPage + windowSize) {
@@ -18,40 +18,29 @@ export default function CustomPagination({ page, totalPages, onPageChange }) {
   const endPage = Math.min(windowStartPage + windowSize, totalPages);
 
   return (
-    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", marginTop: "20px" }}>
-      <button
-        onClick={() => onPageChange(Math.max(page - 1, 0))}
-        disabled={page === 0}
-        style={{ margin: "0 5px", padding: "5px 10px" }}
-      >
-        Prev
-      </button>
+    <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", mt: 3 }}>
+      <Stack direction="row" spacing={1}>
+        <Button variant="outlined" onClick={() => onPageChange(Math.max(page - 1, 0))} disabled={page === 0}>
+          Prev
+        </Button>
 
-      {Array.from({ length: endPage - startPage }, (_, i) => {
-        const pageNum = startPage + i;
-        return (
-          <button
-            key={pageNum}
-            onClick={() => onPageChange(pageNum)}
-            style={{
-              margin: "0 3px",
-              padding: "5px 10px",
-              fontWeight: page === pageNum ? "bold" : "normal",
-              backgroundColor: page === pageNum ? "#ddd" : "white",
-            }}
-          >
-            {pageNum + 1}
-          </button>
-        );
-      })}
+        {Array.from({ length: endPage - startPage }, (_, i) => {
+          const pageNum = startPage + i;
+          return (
+            <Button
+              key={pageNum}
+              variant={page === pageNum ? "contained" : "outlined"}
+              onClick={() => onPageChange(pageNum)}
+            >
+              {pageNum + 1}
+            </Button>
+          );
+        })}
 
-      <button
-        onClick={() => onPageChange(Math.min(page + 1, totalPages - 1))}
-        disabled={page >= totalPages - 1}
-        style={{ margin: "0 5px", padding: "5px 10px" }}
-      >
-        Next
-      </button>
-    </div>
+        <Button variant="outlined" onClick={() => onPageChange(Math.min(page + 1, totalPages - 1))} disabled={page >= totalPages - 1}>
+          Next
+        </Button>
+      </Stack>
+    </Box>
   );
 }
