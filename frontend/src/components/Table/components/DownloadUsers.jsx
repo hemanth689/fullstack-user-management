@@ -2,6 +2,7 @@ import React from 'react';
 import { fetchUsers } from '../../../redux/users/user.thunk';
 import { useDispatch } from 'react-redux';
 import { Button, Box } from '@mui/material';
+import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 
 const CSVDownloader = () => {
     const dispatch = useDispatch();
@@ -41,8 +42,8 @@ const CSVDownloader = () => {
         document.body.removeChild(link);
     };
     return (
-        <Box display="flex" justifyContent="flex-end" mr={10}>
-            <Button variant="outlined" onClick={downloadCSV}>
+        <Box display="flex" justifyContent="flex-end">
+            <Button variant="contained" startIcon={<DownloadRoundedIcon />} onClick={downloadCSV}>
                 Download Users
             </Button>
         </Box>

@@ -4,8 +4,8 @@ import CustomPagination from '../../../components/common/components/CustomPagina
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchUsers } from '../../../redux/users/user.thunk.js';
 import { useTranslation } from 'react-i18next';
-import { Backdrop, CircularProgress } from '@mui/material';
-
+import { Backdrop, Box, Card, CardContent, CircularProgress, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 
 export default function Users() {
     const { t } = useTranslation();
@@ -16,7 +16,7 @@ export default function Users() {
     const handleSearch = (e) => {
         setSearchTerm(e.target.value);
         setPage(0);
-    }
+    };
 
     const { users, loading, error } = useSelector((state) => state.users);
 
@@ -26,53 +26,50 @@ export default function Users() {
 
     const filteredUsers = useMemo(() => {
         const term = searchTerm.trim().toLowerCase();
-        if(!term) return users;
-        return users.filter((user) => {
-            return user.username.toLowerCase().includes(term);
-        })
+        if (!term) return users;
+        return users.filter((user) => user.username.toLowerCase().includes(term));
     }, [users, searchTerm]);
 
     const rowsPerPage = 5;
 
     const paginatedUsers = useMemo(() => {
         const start = page * rowsPerPage;
-        return filteredUsers.slice(start, start+rowsPerPage);
+        return filteredUsers.slice(start, start + rowsPerPage);
     }, [filteredUsers, page, rowsPerPage]);
 
     const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
 
     if (error) {
-        return (
-            <h2 style={{ textAlign: 'center', color: 'red' }}>
-            {t('Error fetching users')}: {error}
-            </h2>
-        );
+        return <Typography color="error" textAlign="center">{t('Error fetching users')}: {error}</Typography>;
     }
 
-  return (
-    <>
-        <Backdrop
-                  sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}
-                  open={loading}
-                >
-                  <CircularProgress color="inherit" />
-        </Backdrop>
-        <h1 style={{textAlign:'center', marginTop:'20px', marginLeft:'100px'}}>{t('Registered Users')}</h1>
-        <div style={{ marginLeft: '80px', marginBottom: '10px' }}>
-            <input
-                type="text"
-                placeholder={t('search by username...')}
-                value={searchTerm}
-                onChange={handleSearch}
-                style={{ width:'300px', height:'30px', padding:'20px', fontSize:'18px'}}
-            />
-        </div>
-        <UsersTable users={paginatedUsers}/>
-        <CustomPagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={setPage}
-        />
-    </>
-  );
+    return (
+        <>
+            <Backdrop sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }} open={loading}>
+                <CircularProgress color="inherit" />
+            </Backdrop>
+
+            <Card sx={{ mb: 2, borderRadius: 4, border: '1px solid rgba(148, 163, 184, 0.2)' }}>
+                <CardContent>
+                    <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ xs: 'stretch', md: 'center' }}>
+                        <Box>
+                            <Typography variant="subtitle2" color="text.secondary">Custom pagination workspace</Typography>
+                            <Typography variant="h5" fontWeight={700}>{t('Registered Users')}</Typography>
+                        </Box>
+                        <TextField
+                            size="small"
+                            placeholder={t('search by username...')}
+                            value={searchTerm}
+                            onChange={handleSearch}
+                            sx={{ minWidth: { xs: '100%', sm: 280 } }}
+                            InputProps={{ startAdornment: <InputAdornment position="start"><SearchRoundedIcon color="action" /></InputAdornment> }}
+                        />
+                    </Stack>
+                </CardContent>
+            </Card>
+
+            <UsersTable users={paginatedUsers} />
+            <CustomPagination page={page} totalPages={totalPages} onPageChange={setPage} />
+        </>
+    );
 }

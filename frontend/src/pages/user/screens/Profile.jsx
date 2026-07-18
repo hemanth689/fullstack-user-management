@@ -2,21 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCurrentUser, updateUser, uploadProfilePic } from "../../../redux/users/user.thunk";
 import '../styles/profile.css';
-import { Button } from '@mui/material';
+import { Avatar, Box, Button, Card, CardContent, Chip, Divider, Grid, IconButton, Paper, Stack, Typography } from '@mui/material';
 import UserDialog from '../../../components/Table/components/UserDialog';
 import { toast } from "react-toastify";
 import EditIcon from '@mui/icons-material/Edit';
+import CloudUploadRoundedIcon from '@mui/icons-material/CloudUploadRounded';
+import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
+import PhoneAndroidRoundedIcon from '@mui/icons-material/PhoneAndroidRounded';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-
 export default function Profile() {
   const [openDialog, setOpenDialog] = useState(false);
-  const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    phoneNo: ""
-  });
+  const [formData, setFormData] = useState({ username: "", email: "", phoneNo: "" });
   const dispatch = useDispatch();
   const { user, loading, error } = useSelector((state) => state.users);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -26,14 +24,8 @@ export default function Profile() {
     dispatch(fetchCurrentUser());
   }, [dispatch]);
 
-  //throw new Error("Oops! This error is on purpose");
-
   const handleEdit = (user) => {
-    setFormData({
-      username: user.username,
-      email: user.email,
-      phoneNo: user.phoneNo || "",
-    });
+    setFormData({ username: user.username, email: user.email, phoneNo: user.phoneNo || "" });
     setOpenDialog(true);
   };
 
@@ -48,29 +40,25 @@ export default function Profile() {
     if (updateUser.fulfilled.match(resultAction)) {
       toast.success("User updated successfully!");
       setOpenDialog(false);
-      dispatch(fetchCurrentUser()); // refresh users list
+      dispatch(fetchCurrentUser());
     } else {
-      console.error("Update failed", resultAction);
       toast.error(resultAction.payload || "Failed to update user");
     }
   };
 
   if (loading) {
-    return <div>Loading profile...</div>;
+    return <Box sx={{ py: 4, textAlign: 'center' }}>Loading profile...</Box>;
   }
 
   if (error) {
-    return <div>Error loading profile: {error}</div>;
+    return <Box sx={{ py: 4, textAlign: 'center', color: 'error.main' }}>Error loading profile: {error}</Box>;
   }
 
   if (!user) {
-    return <div>No user data available.</div>;
+    return <Box sx={{ py: 4, textAlign: 'center' }}>No user data available.</Box>;
   }
 
-  const avatarUrl = user.profilePic
-    ? `${API_URL}/${user.profilePic}`
-    : `https://randomuser.me/api/portraits/lego/${user.id % 10}.jpg`;
-
+  const avatarUrl = user.profilePic ? `${API_URL}/${user.profilePic}` : `https://randomuser.me/api/portraits/lego/${user.id % 10}.jpg`;
 
   const handleFileChange = (e) => {
     setSelectedFile(e.target.files[0]);
@@ -82,13 +70,11 @@ export default function Profile() {
       return;
     }
 
-    const resultAction = await dispatch(
-      uploadProfilePic({ userId: user.id, file: selectedFile })
-    );
+    const resultAction = await dispatch(uploadProfilePic({ userId: user.id, file: selectedFile }));
 
     if (uploadProfilePic.fulfilled.match(resultAction)) {
       toast.success("Profile picture updated!");
-      dispatch(fetchCurrentUser()); // refresh profile
+      dispatch(fetchCurrentUser());
       setSelectedFile(null);
       setEditPicMode(false);
     } else {
@@ -97,54 +83,89 @@ export default function Profile() {
   };
 
   return (
-    <div className="div1">
-      <div className="card">
-        <h2>Welcome to Your Profile</h2>
-        <div className="avatar-wrapper">
-          <img src={avatarUrl} alt="Profile Avatar" className="avatar" />
-          <EditIcon
-            className="edit-icon"
-            onClick={() => setEditPicMode(!editPicMode)}
-            titleAccess={editPicMode ? "Cancel Edit" : "Edit Profile Picture"}
-          />
-        </div>
+    <Box sx={{ py: { xs: 1, md: 2 } }}>
+      <Card sx={{ borderRadius: 4, overflow: 'hidden', background: 'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(238,242,255,0.95) 100%)', border: '1px solid rgba(148, 163, 184, 0.2)' }}>
+        <Box sx={{ background: 'linear-gradient(135deg, #4f46e5 0%, #0f766e 100%)', p: { xs: 3, md: 4 }, color: 'white' }}>
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ xs: 'flex-start', md: 'center' }} justifyContent="space-between">
+            <Box>
+              <Chip label="Profile overview" sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', mb: 1 }} />
+              <Typography variant="h4" fontWeight={700}>Welcome to your profile</Typography>
+              <Typography variant="body1" sx={{ opacity: 0.9, mt: 1 }}>Keep your account details polished and your avatar up to date.</Typography>
+            </Box>
+            <Box sx={{ position: 'relative' }}>
+              <Avatar src={avatarUrl} alt="Profile Avatar" sx={{ width: 110, height: 110, border: '4px solid rgba(255,255,255,0.35)' }} />
+              <IconButton onClick={() => setEditPicMode(!editPicMode)} sx={{ position: 'absolute', right: -4, bottom: -4, bgcolor: 'white', color: 'primary.main', boxShadow: 2 }}>
+                <EditIcon />
+              </IconButton>
+            </Box>
+          </Stack>
+        </Box>
 
-        {editPicMode && (
-          <div style={{ marginTop: "1rem", marginBottom: "1rem" }}>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-            />
-            <Button
-              variant="contained"
-              onClick={handleUpload}
-              disabled={loading}
-              sx={{ mt: 1 }}
-            >
-              Upload
-            </Button>
-            <Button
-              variant="outlined"
-              color="error"
-              onClick={() => {
-                setEditPicMode(false);
-                setSelectedFile(null); // Clear file if needed
-              }}
-              sx={{ml:1, mt:2}}
-            >
-              Cancel
-            </Button>
-          </div>
-        )}
-        <p><strong>ID:</strong> {user.id}</p>
-        <p><strong>Name:</strong> {user.username}</p>
-        <p><strong>EmailID:</strong> {user.email}</p>
-        <p><strong>PhoneNo:</strong> {user.phoneNo.slice(-10)}</p>
-        <p><strong>Registered:</strong> {new Date(user.createdAt).toLocaleDateString()}</p>
-        <p><strong>Updated:</strong> {new Date(user.updatedAt).toLocaleDateString()}</p>
-        <p><strong>Edit Your Profile:</strong><Button variant="outlined" sx={{ ml: 1 }} onClick={() => handleEdit(user)}>Edit</Button></p>
-      </div>
+        <CardContent sx={{ p: { xs: 3, md: 4 } }}>
+          {editPicMode && (
+            <Paper variant="outlined" sx={{ p: 2, mb: 3, borderRadius: 3 }}>
+              <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>Update profile photo</Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'stretch', sm: 'center' }}>
+                <Button variant="outlined" component="label" startIcon={<CloudUploadRoundedIcon />}>
+                  Choose image
+                  <input hidden accept="image/*" type="file" onChange={handleFileChange} />
+                </Button>
+                <Button variant="contained" onClick={handleUpload} disabled={loading}>Upload</Button>
+                <Button variant="text" color="inherit" onClick={() => { setEditPicMode(false); setSelectedFile(null); }}>Cancel</Button>
+              </Stack>
+            </Paper>
+          )}
+
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={6}>
+              <Stack spacing={1.5}>
+                <Box>
+                  <Typography variant="overline" color="text.secondary">Account ID</Typography>
+                  <Typography variant="h6">#{user.id}</Typography>
+                </Box>
+                <Divider />
+                <Box>
+                  <Typography variant="overline" color="text.secondary">Name</Typography>
+                  <Typography variant="body1" fontWeight={600}>{user.username}</Typography>
+                </Box>
+                <Box>
+                  <Typography variant="overline" color="text.secondary">Email</Typography>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <EmailRoundedIcon color="action" />
+                    <Typography variant="body1">{user.email}</Typography>
+                  </Stack>
+                </Box>
+              </Stack>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Stack spacing={1.5}>
+                <Box>
+                  <Typography variant="overline" color="text.secondary">Phone</Typography>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <PhoneAndroidRoundedIcon color="action" />
+                    <Typography variant="body1">{user.phoneNo?.slice(-10)}</Typography>
+                  </Stack>
+                </Box>
+                <Divider />
+                <Box>
+                  <Typography variant="overline" color="text.secondary">Registered</Typography>
+                  <Typography variant="body1">{new Date(user.createdAt).toLocaleDateString()}</Typography>
+                </Box>
+                <Box>
+                  <Typography variant="overline" color="text.secondary">Last updated</Typography>
+                  <Typography variant="body1">{new Date(user.updatedAt).toLocaleDateString()}</Typography>
+                </Box>
+              </Stack>
+            </Grid>
+          </Grid>
+
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3 }}>
+            <Button variant="contained" onClick={() => handleEdit(user)}>Edit profile</Button>
+            <Button variant="outlined">Member since {new Date(user.createdAt).getFullYear()}</Button>
+          </Stack>
+        </CardContent>
+      </Card>
+
       <UserDialog
         open={openDialog}
         formData={formData}
@@ -153,110 +174,6 @@ export default function Profile() {
         onUpdate={handleUpdate}
         setFormData={setFormData}
       />
-    </div>
+    </Box>
   );
 }
-
-// /* Base styles */
-// .div1 {
-//   display: flex;
-//   justify-content: center;
-//   padding: 20px;
-//   background-color: #f8f9fa;
-//   min-height: 100vh;
-
-// }
-
-// .card {
-//   background-color: white;
-//   border-radius: 12px;
-//   padding: 2rem;
-//   max-width: 600px;
-//   width: 100%;
-//   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-//   text-align: center;
-// }
-
-// .avatar-wrapper {
-//   position: relative;
-//   display: inline-block;
-// }
-
-// .avatar {
-//   width: 120px;
-//   height: 120px;
-//   border-radius: 50%;
-//   object-fit: cover;
-//   border: 3px solid #1976d2;
-// }
-
-// .edit-icon {
-//   position: absolute;
-//   bottom: 0;
-//   right: 0;
-//   background-color: white;
-//   border-radius: 50%;
-//   padding: 4px;
-//   cursor: pointer;
-//   transition: transform 0.2s;
-// }
-
-// .edit-icon:hover {
-//   transform: scale(1.1);
-// }
-
-// /* Typography */
-// .card h2 {
-//   margin-bottom: 1.5rem;
-//   font-size: 1.6rem;
-//   color: #333;
-// }
-
-// .card p {
-//   margin: 0.5rem 0;
-//   font-size: 1rem;
-//   color: #444;
-// }
-
-// /* Responsive Design */
-// @media (max-width: 768px) {
-//   .card {
-//       padding: 1.5rem;
-//   }
-
-//   .avatar {
-//       width: 100px;
-//       height: 100px;
-//   }
-
-//   .card h2 {
-//       font-size: 1.4rem;
-//   }
-
-//   .card p {
-//       font-size: 0.95rem;
-//   }
-// }
-
-// @media (max-width: 480px) {
-//   .card {
-//       padding: 1rem;
-//   }
-
-//   .avatar {
-//       width: 80px;
-//       height: 80px;
-//   }
-
-//   .edit-icon {
-//       padding: 2px;
-//   }
-
-//   .card h2 {
-//       font-size: 1.2rem;
-//   }
-
-//   .card p {
-//       font-size: 0.9rem;
-//   }
-// } */
