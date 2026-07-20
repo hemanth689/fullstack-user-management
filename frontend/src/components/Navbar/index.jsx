@@ -21,7 +21,7 @@ export default function Layout() {
   const navigate = useNavigate();
   const isAuthenticated = !!localStorage.getItem("token");
   const location = useLocation();
-  const publicRoutes = ['/login', '/register'];
+  const publicRoutes = ['/login', '/register', '/'];
   const isPublicRoute = publicRoutes.includes(location.pathname);
 
   const handleDrawerToggle = () => {
@@ -134,9 +134,27 @@ export default function Layout() {
             </Stack>
           ) : (
             <Stack direction="row" spacing={1}>
-              <Button color="inherit" onClick={() => navigate('/')}>{t('Home')}</Button>
-              <Button color="inherit" onClick={() => navigate('/register')}>{t('Register')}</Button>
-              <Button variant="contained" onClick={() => navigate('/login')}>{t('Login')}</Button>
+              <Button
+                variant={location.pathname === '/' ? 'contained' : 'text'}
+                color={location.pathname === '/' ? 'primary' : 'inherit'}
+                onClick={() => navigate('/')}
+              >
+                {t('Home')}
+              </Button>
+              <Button
+                variant={location.pathname === '/register' ? 'contained' : 'text'}
+                color={location.pathname === '/register' ? 'primary' : 'inherit'}
+                onClick={() => navigate('/register')}
+              >
+                {t('Register')}
+              </Button>
+              <Button
+                variant={location.pathname === '/login' ? 'contained' : 'text'}
+                color={location.pathname === '/login' ? 'primary' : 'inherit'}
+                onClick={() => navigate('/login')}
+              >
+                {t('Login')}
+              </Button>
             </Stack>
           )}
         </Toolbar>
